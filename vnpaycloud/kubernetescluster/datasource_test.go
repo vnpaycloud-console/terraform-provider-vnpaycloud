@@ -54,8 +54,8 @@ func TestDataSourceClusterRead_ByID(t *testing.T) {
 	if v := d.Get("pod_cidr").(string); v != "10.244.0.0/16" {
 		t.Errorf("expected pod_cidr 10.244.0.0/16, got %s", v)
 	}
-	if v := d.Get("service_cidr").(string); v != "10.96.0.0/12" {
-		t.Errorf("expected service_cidr 10.96.0.0/12, got %s", v)
+	if v := d.Get("service_cidr").(string); v != "10.96.0.0/16" {
+		t.Errorf("expected service_cidr 10.96.0.0/16, got %s", v)
 	}
 	if v := d.Get("cluster_size").(string); v != "small" {
 		t.Errorf("expected cluster_size small, got %s", v)

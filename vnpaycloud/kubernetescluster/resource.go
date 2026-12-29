@@ -74,14 +74,14 @@ func ResourceKubernetesCluster() *schema.Resource {
 				Optional:     true,
 				Computed:     true,
 				ForceNew:     true,
-				ValidateFunc: validation.IsCIDR,
+				ValidateFunc: validateCIDRPrefix(16, 18),
 			},
 			"service_cidr": {
 				Type:         schema.TypeString,
 				Optional:     true,
 				Computed:     true,
 				ForceNew:     true,
-				ValidateFunc: validation.IsCIDR,
+				ValidateFunc: validateCIDRPrefix(16, 20),
 			},
 			"api_server_fixed_ip": {
 				Type:         schema.TypeString,

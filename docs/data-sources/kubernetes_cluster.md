@@ -47,8 +47,8 @@ data "vnpaycloud_kubernetes_cluster" "by_id" {
 - `private_gw_id` (String) The ID of the private gateway associated with the cluster, if any (present only for private clusters).
 - `subnet_id` (String) The ID of the subnet in which the cluster's control plane and nodes are deployed.
 - `cni_plugin` (String) The Container Network Interface (CNI) plugin used by the cluster. One of `calico` or `cilium`.
-- `pod_cidr` (String) The CIDR block used for pod IP addresses within the cluster (e.g., `192.168.0.0/16`).
-- `service_cidr` (String) The CIDR block used for Kubernetes service IP addresses (e.g., `10.96.0.0/12`).
+- `pod_cidr` (String) The CIDR block used for pod IP addresses within the cluster, a `/16` or `/18` (e.g., `10.244.0.0/16`).
+- `service_cidr` (String) The CIDR block used for Kubernetes service IP addresses, a `/16` or `/20` (e.g., `10.96.0.0/16`).
 - `cluster_size` (String) The control plane size, such as `small`, `medium`, `large`, or `extra_large`.
 - `zone` (String) The availability zone where the cluster is deployed.
 - `api_endpoint` (String) The IP/URL of the Kubernetes API server. Empty for private clusters.

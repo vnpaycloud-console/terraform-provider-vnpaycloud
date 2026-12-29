@@ -22,7 +22,7 @@ func testCluster() dto.K8sCluster {
 		SubnetID:    "subnet-001",
 		CniPlugin:   "calico",
 		PodCidr:     "10.244.0.0/16",
-		ServiceCidr: "10.96.0.0/12",
+		ServiceCidr: "10.96.0.0/16",
 		PrivateGwID: "pgw-001",
 		ClusterSize: "small",
 		ApiEndpoint: "https://k8s.example.com:6443",
@@ -68,7 +68,7 @@ func TestResourceClusterCreate(t *testing.T) {
 		"subnet_id":                  "subnet-001",
 		"cni_plugin":                 "calico",
 		"pod_cidr":                   "10.244.0.0/16",
-		"service_cidr":               "10.96.0.0/12",
+		"service_cidr":               "10.96.0.0/16",
 		"cluster_size":               "small",
 		"default_worker_name":        "default-wg",
 		"default_worker_flavor":      "v1.small",
@@ -154,8 +154,8 @@ func TestResourceClusterRead(t *testing.T) {
 	if v := d.Get("pod_cidr").(string); v != "10.244.0.0/16" {
 		t.Errorf("expected pod_cidr 10.244.0.0/16, got %s", v)
 	}
-	if v := d.Get("service_cidr").(string); v != "10.96.0.0/12" {
-		t.Errorf("expected service_cidr 10.96.0.0/12, got %s", v)
+	if v := d.Get("service_cidr").(string); v != "10.96.0.0/16" {
+		t.Errorf("expected service_cidr 10.96.0.0/16, got %s", v)
 	}
 	if v := d.Get("cluster_size").(string); v != "small" {
 		t.Errorf("expected cluster_size small, got %s", v)
@@ -273,5 +273,22 @@ func TestResourceClusterDelete(t *testing.T) {
 
 	if !deletedCalled {
 		t.Error("expected DELETE to have been called")
+	}
+}
+
+func TestValidateCIDRPrefix(t *testing.T) {
+	pod := validateCIDRPrefix(16, 18)
+	for _, ok := range []string{"10.244.0.0/16", "10.95.0.0/18"} {
+		if _, errs := pod(ok, "pod_cidr"); len(errs) != 0 {
+			t.Errorf("%s: unexpected errors %v", ok, errs)
+		}
+	}
+	for _, bad := range []string{"10.96.0.0/12", "10.95.0.0/20", "10.95.0.1/18", "fd00::/16", "nope"} {
+		if _, errs := pod(bad, "pod_cidr"); len(errs) == 0 {
+			t.Errorf("%s: expected an error", bad)
+		}
+	}
+	if _, errs := validateCIDRPrefix(16, 20)("10.95.128.0/20", "service_cidr"); len(errs) != 0 {
+		t.Errorf("service /20: unexpected errors %v", errs)
 	}
 }
