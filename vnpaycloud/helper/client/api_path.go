@@ -174,6 +174,10 @@ var ApiPath = struct {
 	KubernetesRbacs      func(projectID, clusterID string) string
 	KubernetesRbacWithID func(projectID, clusterID, id string) string
 
+	// Kubernetes Access Key
+	KubernetesAccessKeys      func(projectID, clusterID string) string
+	KubernetesAccessKeyWithID func(projectID, clusterID, id string) string
+
 	// User
 	Users func(projectID string) string
 
@@ -652,6 +656,12 @@ var ApiPath = struct {
 	},
 	KubernetesRbacWithID: func(projectID, clusterID, id string) string {
 		return fmt.Sprintf("/v2/iac/projects/%s/clusters/%s/rbac/%s", projectID, clusterID, id)
+	},
+	KubernetesAccessKeys: func(projectID, clusterID string) string {
+		return fmt.Sprintf("/v2/iac/projects/%s/clusters/%s/access-keys", projectID, clusterID)
+	},
+	KubernetesAccessKeyWithID: func(projectID, clusterID, id string) string {
+		return fmt.Sprintf("/v2/iac/projects/%s/clusters/%s/access-keys/%s", projectID, clusterID, id)
 	},
 	Users: func(projectID string) string {
 		return fmt.Sprintf("/v2/iac/projects/%s/users", projectID)

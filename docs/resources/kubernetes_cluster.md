@@ -41,7 +41,7 @@ A cluster can only be created on a subnet that is prepared for Kubernetes. Befor
 
 - The subnet has `used_by_k8s = true`.
 - The VPC has **SNAT enabled** so nodes can reach the internet. This requires an internet gateway, a default route (`0.0.0.0/0`) to it, and a `vnpaycloud_subnet_snat` on the subnet (see the example below).
-- `pod_cidr` and `service_cidr` do **not** overlap each other, the subnet CIDR, any other subnet in the project, or the pod CIDR of another live cluster in the same zone.
+- `pod_cidr` is a `/16` or `/18` and `service_cidr` is a `/16` or `/20`. They do **not** overlap each other, the subnet CIDR, any other subnet in the project, or the pod CIDR of another live cluster in the same zone. Both are fixed for the lifetime of the cluster — changing either requires a new cluster.
 - `default_worker_volume_size` is between **50** and **200** (GB).
 - `default_worker_name`, `default_worker_volume_type`, and `default_worker_ssh_key_id` are set.
 
@@ -101,7 +101,7 @@ resource "vnpaycloud_kubernetes_cluster" "main" {
   cluster_size               = "small"
   cni_plugin                 = "cilium"
   pod_cidr                   = "10.244.0.0/16"
-  service_cidr               = "10.96.0.0/12"
+  service_cidr               = "10.96.0.0/16"
   default_worker_name        = "default-workers"
   default_worker_count       = 1
   default_worker_volume_type = "c1-standard"
@@ -152,8 +152,8 @@ resource "vnpaycloud_kubernetes_cluster" "private" {
   subnet_id                  = vnpaycloud_subnet.subnet.id
   default_worker_flavor      = "a-pro-small.2x2"
   cni_plugin                 = "cilium"
-  pod_cidr                   = "10.245.0.0/16"
-  service_cidr               = "10.96.0.0/12"
+  pod_cidr                   = "10.95.0.0/18"
+  service_cidr               = "10.95.128.0/20"
   default_worker_name        = "default-workers"
   default_worker_volume_type = "c1-standard"
   default_worker_volume_size = 50
@@ -180,8 +180,8 @@ resource "vnpaycloud_kubernetes_cluster" "private" {
 - `purpose` (String, ForceNew) A free-form label describing the intended purpose of the cluster (e.g. `production`, `staging`). Changing this creates a new cluster.
 - `private_gw_id` (String, ForceNew) The ID of a `vnpaycloud_private_gateway`. When set, the cluster is **private** — its API server is reachable only within the VPC (through the private gateway) and `api_endpoint` is empty. Changing this creates a new cluster.
 - `cni_plugin` (String, ForceNew, Computed) The Container Network Interface plugin. Valid values are `calico` and `cilium`. Note that `calico` may not be available for every Kubernetes version; `cilium` is recommended. Changing this creates a new cluster.
-- `pod_cidr` (String, ForceNew, Computed) The CIDR block for pod IP addresses. A malformed value is rejected at plan time; overlap checks (against `service_cidr`, the subnet, or another live cluster's pod CIDR in the same zone) are enforced by the backend. Changing this creates a new cluster.
-- `service_cidr` (String, ForceNew, Computed) The canonical CIDR block for Kubernetes service IP addresses, for example `10.96.0.0/12`. A malformed value is rejected at plan time; the non-overlap-with-`pod_cidr` rule is enforced by the backend. Changing this creates a new cluster.
+- `pod_cidr` (String, ForceNew, Computed) The IPv4 CIDR block for pod IP addresses, a `/16` or a `/18` (for example `10.244.0.0/16` or `10.95.0.0/18`). A malformed value or an unsupported prefix length is rejected at plan time; overlap checks (against `service_cidr`, the subnet, or another live cluster's pod CIDR in the same zone) are enforced by the backend. Each node takes a `/24` out of this range, so a `/18` caps the cluster at **60 worker nodes** regardless of `cluster_size` (the control planes use the remaining blocks). Pick a range that does not collide with networks the cluster must reach (partners, on-prem sites): the platform only detects overlaps inside your own organization. Changing this creates a new cluster.
+- `service_cidr` (String, ForceNew, Computed) The IPv4 CIDR block for Kubernetes service IP addresses, a `/16` or a `/20` (for example `10.96.0.0/16` or `10.95.128.0/20`). A malformed value or an unsupported prefix length is rejected at plan time; the non-overlap rules (with `pod_cidr` and the project's subnets) are enforced by the backend. Changing this creates a new cluster.
 - `cluster_size` (String, Computed) The control plane size (deployment size). Valid values are `small`, `medium`, `large`, `extra_large` — each raises the supported worker/pod limits. If not specified, a default is assigned based on worker count. **Updatable in place:** changing this resizes the control plane (both up and down) without recreating the cluster.
 - `default_worker_count` (Number, ForceNew) The initial number of worker nodes in the default group. Must be at least `1`. Defaults to `1`. Changing this creates a new cluster.
 - `default_worker_volume_size` (Number, ForceNew) The root disk size in gigabytes for default worker nodes. Must be between `50` and `200` (validated at plan time). Changing this creates a new cluster.

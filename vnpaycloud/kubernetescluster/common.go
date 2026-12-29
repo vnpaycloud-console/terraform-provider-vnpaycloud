@@ -2,14 +2,42 @@ package kubernetescluster
 
 import (
 	"context"
+	"fmt"
+	"net"
 	"terraform-provider-vnpaycloud/vnpaycloud/dto"
 	"terraform-provider-vnpaycloud/vnpaycloud/helper/client"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 const maxTransientClusterErrors = 20
+
+// validateCIDRPrefix mirrors the backend rule: an IPv4 network address whose prefix
+// length is one of prefixes (pod: /16 or /18, service: /16 or /20).
+func validateCIDRPrefix(prefixes ...int) schema.SchemaValidateFunc {
+	return func(v interface{}, k string) ([]string, []error) {
+		s, ok := v.(string)
+		if !ok {
+			return nil, []error{fmt.Errorf("expected type of %q to be string", k)}
+		}
+		ip, ipNet, err := net.ParseCIDR(s)
+		if err != nil || ip.To4() == nil {
+			return nil, []error{fmt.Errorf("%q must be an IPv4 CIDR, got %q", k, s)}
+		}
+		if !ip.Equal(ipNet.IP) {
+			return nil, []error{fmt.Errorf("%q %s is not a network address, use %s", k, s, ipNet.String())}
+		}
+		ones, _ := ipNet.Mask.Size()
+		for _, p := range prefixes {
+			if ones == p {
+				return nil, nil
+			}
+		}
+		return nil, []error{fmt.Errorf("%q prefix length must be one of %v, got /%d", k, prefixes, ones)}
+	}
+}
 
 func clusterStateRefreshFunc(ctx context.Context, c *client.Client, projectID, id string) retry.StateRefreshFunc {
 	transientErrors := 0

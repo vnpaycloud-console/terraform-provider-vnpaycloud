@@ -35,6 +35,7 @@ import (
 	"terraform-provider-vnpaycloud/vnpaycloud/internetgateway"
 	"terraform-provider-vnpaycloud/vnpaycloud/internetgatewayacl"
 	"terraform-provider-vnpaycloud/vnpaycloud/keypair"
+	"terraform-provider-vnpaycloud/vnpaycloud/kubernetesaccesskey"
 	"terraform-provider-vnpaycloud/vnpaycloud/kubernetesapiwhitelist"
 	"terraform-provider-vnpaycloud/vnpaycloud/kubernetescluster"
 	"terraform-provider-vnpaycloud/vnpaycloud/kubernetescontrolplane"
@@ -167,6 +168,7 @@ func Provider() *schema.Provider {
 			"vnpaycloud_kubernetes_worker_groups":              workergroup.DataSourceWorkerGroups(),
 			"vnpaycloud_kubernetes_roles":                      kubernetesrbac.DataSourceKubernetesRoles(),
 			"vnpaycloud_kubernetes_rbacs":                      kubernetesrbac.DataSourceKubernetesRbacs(),
+			"vnpaycloud_kubernetes_access_keys":                kubernetesaccesskey.DataSourceKubernetesAccessKeys(),
 			"vnpaycloud_kubernetes_fixed_ip_pool":              kubernetescluster.DataSourceKubernetesFixedIPPool(),
 			"vnpaycloud_kubernetes_api_whitelist":              kubernetesapiwhitelist.DataSourceKubernetesApiWhitelist(),
 			"vnpaycloud_kubernetes_control_plane_baseline":     kubernetescontrolplane.DataSourceKubernetesControlPlaneBaseline(),
@@ -263,6 +265,7 @@ func Provider() *schema.Provider {
 			"vnpaycloud_kubernetes_cluster":                      kubernetescluster.ResourceKubernetesCluster(),
 			"vnpaycloud_kubernetes_worker_group":                 workergroup.ResourceWorkerGroup(),
 			"vnpaycloud_kubernetes_rbac":                         kubernetesrbac.ResourceKubernetesRbac(),
+			"vnpaycloud_kubernetes_access_key":                   kubernetesaccesskey.ResourceKubernetesAccessKey(),
 			"vnpaycloud_kubernetes_api_whitelist":                kubernetesapiwhitelist.ResourceKubernetesApiWhitelist(),
 			"vnpaycloud_kubernetes_credentials_rotation":         kubernetescredentialsrotation.ResourceKubernetesCredentialsRotation(),
 			"vnpaycloud_kubernetes_control_plane_rolling_update": kubernetescontrolplane.ResourceKubernetesControlPlaneRollingUpdate(),
