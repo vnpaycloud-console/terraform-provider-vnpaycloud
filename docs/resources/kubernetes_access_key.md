@@ -16,6 +16,16 @@ The scope of the key depends on `namespaces`:
 - Omit `namespaces` — the role applies across the whole cluster.
 - Set `namespaces` — the role applies only inside the listed namespaces (up to 20). The same key works in every listed namespace. Permissions on cluster-wide objects such as nodes are not granted in this mode.
 
+Not every role accepts both scopes:
+
+| Role | `namespaces` |
+|---|---|
+| `cluster-admin` | Must be omitted — cluster-wide only |
+| `admin`, `edit` | Required — at least one namespace |
+| `view` | Optional |
+
+A combination that breaks these rules is rejected at plan time.
+
 The kubeconfig is returned **only once**, when the key is created, and is stored in the Terraform state as the sensitive attributes `kubeconfig` and `kubeconfig_b64`. It cannot be read back later, so a key brought in with `terraform import` has an empty kubeconfig.
 
 All attributes are immutable — changing any of them replaces the key. Destroying the resource revokes the key immediately.
@@ -62,7 +72,7 @@ resource "local_sensitive_file" "ci_kubeconfig" {
 
 ### Optional
 
-- `namespaces` (List of String, ForceNew) The namespaces to scope the role to, up to 20, without duplicates. Each namespace must **already exist** in the cluster; a non-existent namespace is rejected with a clear error. The first namespace is set as the default namespace of the kubeconfig. Omit for a cluster-wide key.
+- `namespaces` (List of String, ForceNew) The namespaces to scope the role to, up to 20, without duplicates. Each namespace must **already exist** in the cluster; a non-existent namespace is rejected with a clear error. The first namespace is set as the default namespace of the kubeconfig. Omit for a cluster-wide key. Required for `admin` and `edit`; not allowed for `cluster-admin`.
 - `ttl_days` (Number, ForceNew) How long the key stays valid, in days. One of `30`, `90`, `180`, `360`. Defaults to `90`.
 - `is_private_access` (Boolean, ForceNew) When `true`, the kubeconfig points at the cluster's private API endpoint (for access within the VPC). Defaults to `false`.
 

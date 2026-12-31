@@ -260,3 +260,26 @@ func TestTTLDaysBetween(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateRoleNamespaces(t *testing.T) {
+	cases := []struct {
+		role    string
+		count   int
+		wantErr bool
+	}{
+		{"cluster-admin", 0, false},
+		{"cluster-admin", 1, true},
+		{"admin", 0, true},
+		{"admin", 1, false},
+		{"edit", 0, true},
+		{"edit", 2, false},
+		{"view", 0, false},
+		{"view", 1, false},
+	}
+	for _, c := range cases {
+		err := validateRoleNamespaces(c.role, c.count)
+		if (err != nil) != c.wantErr {
+			t.Errorf("validateRoleNamespaces(%q, %d) err = %v, wantErr %v", c.role, c.count, err, c.wantErr)
+		}
+	}
+}

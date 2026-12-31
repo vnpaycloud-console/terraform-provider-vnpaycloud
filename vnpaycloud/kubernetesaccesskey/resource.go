@@ -27,6 +27,7 @@ func ResourceKubernetesAccessKey() *schema.Resource {
 		CreateContext: resourceKubernetesAccessKeyCreate,
 		ReadContext:   resourceKubernetesAccessKeyRead,
 		DeleteContext: resourceKubernetesAccessKeyDelete,
+		CustomizeDiff: resourceKubernetesAccessKeyCustomizeDiff,
 		Importer: &schema.ResourceImporter{
 			StateContext: func(ctx context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
 				parts := strings.SplitN(d.Id(), "/", 2)
@@ -118,6 +119,27 @@ func ResourceKubernetesAccessKey() *schema.Resource {
 			},
 		},
 	}
+}
+
+func resourceKubernetesAccessKeyCustomizeDiff(ctx context.Context, d *schema.ResourceDiff, meta interface{}) error {
+	if !d.NewValueKnown("role") || !d.NewValueKnown("namespaces") {
+		return nil
+	}
+	return validateRoleNamespaces(d.Get("role").(string), len(d.Get("namespaces").([]interface{})))
+}
+
+func validateRoleNamespaces(role string, namespaceCount int) error {
+	switch role {
+	case "cluster-admin":
+		if namespaceCount > 0 {
+			return fmt.Errorf("role %q applies to the whole cluster and does not accept namespaces", role)
+		}
+	case "admin", "edit":
+		if namespaceCount == 0 {
+			return fmt.Errorf("role %q requires at least one namespace", role)
+		}
+	}
+	return nil
 }
 
 func resourceKubernetesAccessKeyCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
